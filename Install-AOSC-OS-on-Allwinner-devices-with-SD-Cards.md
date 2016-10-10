@@ -97,6 +97,17 @@ cd /mnt/sdb2
 echo hostname > etc/hostname # Change the first "hostname" with the hostname you want to use for this device
 ```
 
+### Enable a USB Gadget at startup
+
+See [USB Gadgets](USB Gadgets) for more infomation.
+
+It's strongly recommended to enable g_serial or g_cdc gadget if the device is a tablet.
+
+```
+cd /mnt/sdb2
+echo g_serial > etc/modules-load.d/usb_gadget.conf # Replace it with the gadget module's name
+```
+
 ## Step 6: Install U-Boot
 
 ```
