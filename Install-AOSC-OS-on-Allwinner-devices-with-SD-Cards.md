@@ -49,7 +49,7 @@ Use a partitioning program you like to partition it into two partitions:
 
 Then mkfs them.
 
-**(The following commands will assume the SD Card to be /dev/sdx on the PC, replace the device name sdx with the real one. (If it's a USB card reader, the device name will be /dev/sd*; if it's a PCI one (usually the integrated card readers of laptops are on PCI), the device name will be /dev/mmcblk*) )**
+**(The following commands will assume the SD Card to be /dev/sdx on the PC, replace the device name sdx with the real one. (If it's a USB card reader, the device name will be /dev/sdx; if it's a PCI one (usually the integrated card readers of laptops are on PCI), the device name will be /dev/mmcblkx) )**
 
 ## Step 3: Get necessary files
 
