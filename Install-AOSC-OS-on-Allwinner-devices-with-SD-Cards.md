@@ -93,3 +93,23 @@ cp usr/lib/aosc-os-armel-sunxi-boot/dtb-$aosc_device_name/dtb.dtb /mnt/sdb2/
 TODO
 
 ## Step 6: Install U-Boot
+
+```
+cd /mnt/sdb1
+dd if=usr/lib/aosc-os-armel-sunxi-boot/u-boot-$aosc_device_name/u-boot-sunxi-with-spl.bin of=/dev/sdb bs=1024 seek=8 # Please replace the device node name with the real one
+cd /mnt/sdb2
+# The following boot commands can boot up successfully on many many devices, but if your device have some problems, you should tell us
+cat > boot.scr << EOF
+setenv bootargs console=ttyS0,115200 panic=5 console=ttyUSB0 console=tty0 console=ttyGS0 rootwait root=/dev/mmcblk0p2 earlyprintk
+load mmc 0:1 0x43000000 dtb.dtb
+load mmc 0:1 0x42000000 zImage
+bootz 0x42000000 - 0x43000000
+EOF
+mkimage -C none -A arm -T script -d boot.cmd boot.scr
+```
+
+## Step 6: Rock-n-Roll
+
+Unmount all partitions, eject the card reader (if the reader supports eject command), and move the SD card to the Allwinner device's SD slot.
+
+Then boot up the device.
