@@ -65,14 +65,14 @@ Mount the two partitions of SD Card. (The following commands assume that the VFA
 ### Extract the AOSC OS armel base tarball.
 
 ```
-cd /mnt/sdb1
+cd /mnt/sdb2
 tar xvfpJ /path/to/aosc-os_base_armel_20160911.tar.xz # Please replace the path and filename with the real ones
 ```
 
 ### Extract the AOSC OS sunxi boot tarball
 
 ```
-cd /mnt/sdb1
+cd /mnt/sdb2
 mkdir -p usr/lib/aosc-os-armel-sunxi-boot
 cd usr/lib/aosc-os-armel-sunxi-boot
 tar xvfJ /path/to/aosc-os-armel-sunxi-boot-20161010-g4618a7f-linux-4.8.1-u-boot-2016.11-rc1.tar.bz2 --strip-components=1 # Please replace the path and filename with the real ones
@@ -82,10 +82,10 @@ tar xvfJ /path/to/aosc-os-armel-sunxi-boot-20161010-g4618a7f-linux-4.8.1-u-boot-
 (If you want to enable KVM support, please ensure your SoC can support it, and replaces all the "nokvm" below with "kvm")
 
 ```
-cd /mnt/sdb1
-cp usr/lib/aosc-os-armel-sunxi-boot/linux-sunxi-nokvm/zImage /mnt/sdb2/
+cd /mnt/sdb2
+cp usr/lib/aosc-os-armel-sunxi-boot/linux-sunxi-nokvm/zImage /mnt/sdb1/
 cp -r usr/lib/aosc-os-armel-sunxi-boot/linux-sunxi-nokvm/modules usr/lib/
-cp usr/lib/aosc-os-armel-sunxi-boot/dtb-$aosc_device_name/dtb.dtb /mnt/sdb2/
+cp usr/lib/aosc-os-armel-sunxi-boot/dtb-$aosc_device_name/dtb.dtb /mnt/sdb1/
 ```
 
 ## Step 5: (Optional) Enable auxiliary functions of the system
@@ -95,9 +95,9 @@ TODO
 ## Step 6: Install U-Boot
 
 ```
-cd /mnt/sdb1
-dd if=usr/lib/aosc-os-armel-sunxi-boot/u-boot-$aosc_device_name/u-boot-sunxi-with-spl.bin of=/dev/sdb bs=1024 seek=8 # Please replace the device node name with the real one
 cd /mnt/sdb2
+dd if=usr/lib/aosc-os-armel-sunxi-boot/u-boot-$aosc_device_name/u-boot-sunxi-with-spl.bin of=/dev/sdb bs=1024 seek=8 # Please replace the device node name with the real one
+cd /mnt/sdb1
 # The following boot commands can boot up successfully on many many devices, but if your device have some problems, you should tell us
 cat > boot.scr << EOF
 setenv bootargs console=ttyS0,115200 panic=5 console=ttyUSB0 console=tty0 console=ttyGS0 rootwait root=/dev/mmcblk0p2 earlyprintk
