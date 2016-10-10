@@ -22,9 +22,9 @@ Get the device's AOSC Device Name according to [this page](Allwinner).
 
 In the following process the name will be called `$aosc_device_name`.
 
-You should also detect whether your device's SoC supports virtualization. (Or you can just assume the SoC have no capability... AOSC OS sunxi boot's nokvm kernels are also compatible with virtualiztion-enabled SoCs.)
+You should also detect whether your device's SoC supports virtualization. (Or you can just assume the SoC have no capability... AOSC OS sunxi boot's nokvm kernels are also compatible with virtualization-enabled SoCs.)
 
-For Allwinner SoCs, the ones with Cortex-A8 won't support it, but the ones with Cortex-A7/A15/A53 will support it.
+For Allwinner SoCs, the ones with Cortex-A8 won't support virtualization, but the ones with Cortex-A7/A15/A53 will support it.
 
 If your device's AOSC Device Name starts with sun4i or sun5i (the SoC is A10/10s/13, R8), the SoC won't support virtualiztion, and you should use the nokvm kernel.
 
