@@ -64,36 +64,29 @@ Mount the two partitions of SD Card. (The following commands assume that the VFA
 
 ### Extract the AOSC OS armel base tarball.
 
-`
+```
 cd /mnt/sdb1
-
 tar xvfpJ /path/to/aosc-os_base_armel_20160911.tar.xz # Please replace the path and filename with the real ones
-`
+```
 
 ### Extract the AOSC OS sunxi boot tarball
 
-`
+```
 cd /mnt/sdb1
-
 mkdir -p usr/lib/aosc-os-armel-sunxi-boot
-
 cd usr/lib/aosc-os-armel-sunxi-boot
-
 tar xvfJ /path/to/aosc-os-armel-sunxi-boot-20161010-g4618a7f-linux-4.8.1-u-boot-2016.11-rc1.tar.bz2 --strip-components=1 # Please replace the path and filename with the real ones
-`
+```
 ### Extract the needed kernel files
 
 (If you want to enable KVM support, please ensure your SoC can support it, and replaces all the "nokvm" below with "kvm")
 
-`
+```
 cd /mnt/sdb1
-
 cp usr/lib/aosc-os-armel-sunxi-boot/linux-sunxi-nokvm/zImage /mnt/sdb2/
-
 cp -r usr/lib/aosc-os-armel-sunxi-boot/linux-sunxi-nokvm/modules usr/lib/
-
 cp usr/lib/aosc-os-armel-sunxi-boot/dtb-$aosc_device_name/dtb.dtb /mnt/sdb2/
-`
+```
 
 ## Step 5: (Optional) Enable auxiliary functions of the system
 
