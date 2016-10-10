@@ -37,6 +37,10 @@
 * [sun8i-h3-orangepi-pc](sun8i-h3-orangepi-pc) - Xunlong Orange Pi PC
 * [sun8i-h3-orangepi-plus](sun8i-h3-orangepi-plus) - Xunlong Orange Pi Plus
 
+## Related Documents
+
+* [Install AOSC OS on Allwinner devices with SD Cards](Install AOSC OS on Allwinner devices with SD Cards)
+
 ## Community Members Ownership
 
 * [Icenowy](https://github.com/Icenowy) owns a [CubieTech Cubieboard](sun4i-a10-cubieboard), a [Colorfly E708 Q1](sun6i-a31s-colorfly-e708-q1), an [Aoson M751s tablet](sun8i-a33-q8).
