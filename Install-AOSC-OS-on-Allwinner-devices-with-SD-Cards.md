@@ -49,7 +49,7 @@ Use a partitioning program you like to partition it into two partitions:
 
 Then mkfs them.
 
-**(The following commands will assume the SD Card to be /dev/sdb on the PC, replace the device name with the real one. (If it's a USB card reader, the device name will be /dev/sd*; if it's a PCI one (usually the integrated card readers of laptops are on PCI), the device name will be /dev/mmcblk*) )**
+**(The following commands will assume the SD Card to be /dev/sdx on the PC, replace the device name sdx with the real one. (If it's a USB card reader, the device name will be /dev/sd*; if it's a PCI one (usually the integrated card readers of laptops are on PCI), the device name will be /dev/mmcblk*) )**
 
 ## Step 3: Get necessary files
 
@@ -60,19 +60,19 @@ Two tarballs are needed for the installation:
 
 ## Step 4: File Extraction
 
-Mount the two partitions of SD Card. (The following commands assume that the VFAT partition is mounted to /mnt/sdb1, and the EXT4 partition is mounted to /mnt/sdb2)
+Mount the two partitions of SD Card. (The following commands assume that the VFAT partition is mounted to /mnt/sdx1, and the EXT4 partition is mounted to /mnt/sdx2)
 
 ### Extract the AOSC OS armel base tarball.
 
 ```
-cd /mnt/sdb2
+cd /mnt/sdx2
 tar xvfpJ /path/to/aosc-os_base_armel_20160911.tar.xz # Please replace the path and filename with the real ones
 ```
 
 ### Extract the AOSC OS sunxi boot tarball
 
 ```
-cd /mnt/sdb2
+cd /mnt/sdx2
 mkdir -p usr/lib/aosc-os-armel-sunxi-boot
 cd usr/lib/aosc-os-armel-sunxi-boot
 tar xvfJ /path/to/aosc-os-armel-sunxi-boot-20161010-g4618a7f-linux-4.8.1-u-boot-2016.11-rc1.tar.xz --strip-components=1 # Please replace the path and filename with the real ones
@@ -82,10 +82,10 @@ tar xvfJ /path/to/aosc-os-armel-sunxi-boot-20161010-g4618a7f-linux-4.8.1-u-boot-
 (If you want to enable KVM support, please ensure your SoC can support it, and replaces all the "nokvm" below with "kvm")
 
 ```
-cd /mnt/sdb2
-cp usr/lib/aosc-os-armel-sunxi-boot/linux-sunxi-nokvm/zImage /mnt/sdb1/
+cd /mnt/sdx2
+cp usr/lib/aosc-os-armel-sunxi-boot/linux-sunxi-nokvm/zImage /mnt/sdx1/
 cp -r usr/lib/aosc-os-armel-sunxi-boot/linux-sunxi-nokvm/modules usr/lib/
-cp usr/lib/aosc-os-armel-sunxi-boot/dtb-$aosc_device_name/dtb.dtb /mnt/sdb1/
+cp usr/lib/aosc-os-armel-sunxi-boot/dtb-$aosc_device_name/dtb.dtb /mnt/sdx1/
 ```
 
 ## Step 5: (Optional) Enable auxiliary functions of the system
@@ -93,8 +93,8 @@ cp usr/lib/aosc-os-armel-sunxi-boot/dtb-$aosc_device_name/dtb.dtb /mnt/sdb1/
 ### Change the hostname
 
 ```
-cd /mnt/sdb2
-echo hostname > etc/hostname # Change the first "hostname" with the hostname you want to use for this device
+cd /mnt/sdx2
+echo yourhostname > etc/hostname # Change "yourhostname" with the hostname you want to use for this device
 ```
 
 ### Enable a USB Gadget at startup
@@ -104,16 +104,16 @@ See [USB Gadgets](USB Gadgets) for more infomation.
 It's strongly recommended to enable g_serial or g_cdc gadget if the device is a tablet.
 
 ```
-cd /mnt/sdb2
+cd /mnt/sdx2
 echo g_serial > etc/modules-load.d/usb_gadget.conf # Replace it with the gadget module's name
 ```
 
 ## Step 6: Install U-Boot
 
 ```
-cd /mnt/sdb2
-dd if=usr/lib/aosc-os-armel-sunxi-boot/u-boot-$aosc_device_name/u-boot-sunxi-with-spl.bin of=/dev/sdb bs=1024 seek=8 # Please replace the device node name with the real one
-cd /mnt/sdb1
+cd /mnt/sdx2
+dd if=usr/lib/aosc-os-armel-sunxi-boot/u-boot-$aosc_device_name/u-boot-sunxi-with-spl.bin of=/dev/sdx bs=1024 seek=8 # Please replace the device node name with the real one
+cd /mnt/sdx1
 # The following boot commands can boot up successfully on many many devices, but if your device have some problems, you should tell us
 cat > boot.cmd << EOF
 setenv bootargs console=ttyS0,115200 panic=5 console=ttyUSB0 console=tty0 console=ttyGS0 rootwait root=/dev/mmcblk0p2 earlyprintk
