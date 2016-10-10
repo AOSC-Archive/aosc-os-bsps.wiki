@@ -56,7 +56,7 @@ Then mkfs them.
 Two tarballs are needed for the installation:
 
 * AOSC OS armel base tarball. The newest link when writing this wiki article is [http://repo.anthonos.org/aosc-os/os-armel/generic/aosc-os_base_armel_20160911.tar.xz](http://repo.anthonos.org/aosc-os/os-armel/generic/aosc-os_base_armel_20160911.tar.xz).
-* AOSC OS sunxi boot tarball, contains files related to Allwinner Mainline booting. The newest link when writing this wiki article is [http://repo.anthonos.org/aosc-repacks/aosc-os-armel-sunxi-boot/aosc-os-armel-sunxi-boot-20161010-g4618a7f-linux-4.8.1-u-boot-2016.11-rc1.tar.bz2](http://repo.anthonos.org/aosc-repacks/aosc-os-armel-sunxi-boot/aosc-os-armel-sunxi-boot-20161010-g4618a7f-linux-4.8.1-u-boot-2016.11-rc1.tar.bz2) .
+* AOSC OS sunxi boot tarball, contains files related to Allwinner Mainline booting. The newest link when writing this wiki article is [http://repo.anthonos.org/aosc-repacks/aosc-os-armel-sunxi-boot/aosc-os-armel-sunxi-boot-20161010-g4618a7f-linux-4.8.1-u-boot-2016.11-rc1.tar.xz](http://repo.anthonos.org/aosc-repacks/aosc-os-armel-sunxi-boot/aosc-os-armel-sunxi-boot-20161010-g4618a7f-linux-4.8.1-u-boot-2016.11-rc1.tar.xz) .
 
 ## Step 4: File Extraction
 
@@ -75,7 +75,7 @@ tar xvfpJ /path/to/aosc-os_base_armel_20160911.tar.xz # Please replace the path 
 cd /mnt/sdb2
 mkdir -p usr/lib/aosc-os-armel-sunxi-boot
 cd usr/lib/aosc-os-armel-sunxi-boot
-tar xvfJ /path/to/aosc-os-armel-sunxi-boot-20161010-g4618a7f-linux-4.8.1-u-boot-2016.11-rc1.tar.bz2 --strip-components=1 # Please replace the path and filename with the real ones
+tar xvfJ /path/to/aosc-os-armel-sunxi-boot-20161010-g4618a7f-linux-4.8.1-u-boot-2016.11-rc1.tar.xz --strip-components=1 # Please replace the path and filename with the real ones
 ```
 ### Extract the needed kernel files
 
