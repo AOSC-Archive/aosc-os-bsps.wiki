@@ -99,7 +99,7 @@ cd /mnt/sdb2
 dd if=usr/lib/aosc-os-armel-sunxi-boot/u-boot-$aosc_device_name/u-boot-sunxi-with-spl.bin of=/dev/sdb bs=1024 seek=8 # Please replace the device node name with the real one
 cd /mnt/sdb1
 # The following boot commands can boot up successfully on many many devices, but if your device have some problems, you should tell us
-cat > boot.scr << EOF
+cat > boot.cmd << EOF
 setenv bootargs console=ttyS0,115200 panic=5 console=ttyUSB0 console=tty0 console=ttyGS0 rootwait root=/dev/mmcblk0p2 earlyprintk
 load mmc 0:1 0x43000000 dtb.dtb
 load mmc 0:1 0x42000000 zImage
