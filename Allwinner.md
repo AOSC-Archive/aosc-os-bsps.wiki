@@ -39,4 +39,4 @@
 
 ## Community Members Ownership
 
-* [Icenowy](https://github.com/Icenowy) owns a [CubieTech Cubieboard](sun4i-a10-cubieboard), a [Colorfly E708 Q1](sun6i-a31s-colorfly-e708-q1), [Aoson M751s tablet](sun8i-a33-q8).
+* [Icenowy](https://github.com/Icenowy) owns a [CubieTech Cubieboard](sun4i-a10-cubieboard), a [Colorfly E708 Q1](sun6i-a31s-colorfly-e708-q1), a [Aoson M751s tablet](sun8i-a33-q8).
