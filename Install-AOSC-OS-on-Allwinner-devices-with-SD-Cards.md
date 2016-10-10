@@ -3,6 +3,7 @@
 ## Requisites
 
 * An Allwinner device (Development boards are better)
+* A running AOSC OS device (other Linux distro may also work)
 * A SD Card reader (USB or PCI)
 * A SD Card (Class 10 or higher are recommended)
 
