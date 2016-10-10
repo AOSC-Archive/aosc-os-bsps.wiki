@@ -5,9 +5,91 @@
 * An Allwinner device (Development boards are better)
 * A running AOSC OS device (other Linux distro may also work)
 * A SD Card reader (USB or PCI)
-* A SD Card (Class 10 or higher are recommended)
+* A SD Card (Class 10 or higher are recommended) **PLEASE BACK UP ALL THE DATA ON IT BEFORE INSTALLING!!!**
 
 The following items are not required, but recommended.
 
 * A USB Cable suitable for your device
 * UART access to your device (you can refer to [Linux-sunxi Community Wiki](http://linux-sunxi.org) for more infomation)
+
+The following items are optional and may not be used.
+
+* A screen (usually came inside the device for tablets, and can be inserted into development boards' HDMI jack or for, some rare development boards, misc video jacks (VGA, Composite Video, etc) )
+
+## Step 0: Know that what device it is
+
+Get the device's AOSC Device Name according to [this page](Allwinner).
+
+In the following process the name will be called `$aosc_device_name`.
+
+You should also detect whether your device's SoC supports virtualization. (Or you can just assume the SoC have no capability... AOSC OS sunxi boot's nokvm kernels are also compatible with virtualiztion-enabled SoCs.)
+
+For Allwinner SoCs, the ones with Cortex-A8 won't support it, but the ones with Cortex-A7/A15/A53 will support it.
+
+If your device's AOSC Device Name starts with sun4i or sun5i (the SoC is A10/10s/13, R8), the SoC won't support virtualiztion, and you should use the nokvm kernel.
+
+If your device's AOSC Devices Name starts with sunXi where X is a number greater than 6 (including 6), the SoC will support virtualiztion, and you can use the kvm kernel. (nokvm kernel will also work, without virtualiztion)
+
+## Step 1: Install necessary tools on the PC
+
+Install the needed packages on AOSC OS:
+
+`sudo apt-get install uboot-tools sunxi-tools # sunxi-tools is not required, but highly recommended`
+
+(Please tweak the command for different distros)
+
+## Step 2: Prepare the SD Card
+
+Insert the SD Card into the PC.
+
+Use a partitioning program you like to partition it into two partitions:
+
+* A small VFAT partition, which stores the kernel image, boot commands and device tree file. (~100M is quite enough)
+* A large EXT4 partition, which stores the rootfs.
+
+Then mkfs them.
+
+**(The following commands will assume the SD Card to be /dev/sdb on the PC, replace the device name with the real one. (If it's a USB card reader, the device name will be /dev/sd*; if it's a PCI one (usually the integrated card readers of laptops are on PCI), the device name will be /dev/mmcblk*) )**
+
+## Step 3: Get necessary files
+
+Two tarballs are needed for the installation:
+
+* AOSC OS armel base tarball. The newest link when writing this wiki article is [http://repo.anthonos.org/aosc-os/os-armel/generic/aosc-os_base_armel_20160911.tar.xz](http://repo.anthonos.org/aosc-os/os-armel/generic/aosc-os_base_armel_20160911.tar.xz).
+* AOSC OS sunxi boot tarball, contains files related to Allwinner Mainline booting. The newest link when writing this wiki article is [http://repo.anthonos.org/aosc-repacks/aosc-os-armel-sunxi-boot/aosc-os-armel-sunxi-boot-20161010-g4618a7f-linux-4.8.1-u-boot-2016.11-rc1.tar.bz2](http://repo.anthonos.org/aosc-repacks/aosc-os-armel-sunxi-boot/aosc-os-armel-sunxi-boot-20161010-g4618a7f-linux-4.8.1-u-boot-2016.11-rc1.tar.bz2) .
+
+## Step 4: File Extraction
+
+Mount the two partitions of SD Card. (The following commands assume that the VFAT partition is mounted to /mnt/sdb1, and the EXT4 partition is mounted to /mnt/sdb2)
+
+### Extract the AOSC OS armel base tarball.
+
+`
+cd /mnt/sdb1
+tar xvfpJ /path/to/aosc-os_base_armel_20160911.tar.xz # Please replace the path and filename with the real ones
+`
+
+### Extract the AOSC OS sunxi boot tarball
+
+`
+cd /mnt/sdb1
+mkdir -p usr/lib/aosc-os-armel-sunxi-boot
+cd usr/lib/aosc-os-armel-sunxi-boot
+tar xvfJ /path/to/aosc-os-armel-sunxi-boot-20161010-g4618a7f-linux-4.8.1-u-boot-2016.11-rc1.tar.bz2 --strip-components=1 # Please replace the path and filename with the real ones
+`
+### Extract the needed kernel files
+
+(If you want to enable KVM support, please ensure your SoC can support it, and replaces all the "nokvm" below with "kvm")
+
+`
+cd /mnt/sdb1
+cp usr/lib/aosc-os-armel-sunxi-boot/linux-sunxi-nokvm/zImage /mnt/sdb2/
+cp -r usr/lib/aosc-os-armel-sunxi-boot/linux-sunxi-nokvm/modules usr/lib/
+cp usr/lib/aosc-os-armel-sunxi-boot/dtb-$aosc_device_name/dtb.dtb /mnt/sdb2/
+`
+
+## Step 5: (Optional) Enable auxiliary functions of the system
+
+TODO
+
+## Step 6: Install U-Boot
