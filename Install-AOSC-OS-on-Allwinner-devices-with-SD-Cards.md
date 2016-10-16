@@ -20,6 +20,13 @@ The following items are optional and may not be used.
 
 Get the device's AOSC Device Name according to [this page](Allwinner).
 
+index ef3fe26..209fb1c 100644
+--- a/board/sunxi/board.c
++++ b/board/sunxi/board.c
+@@ -27,6 +27,7 @@ 
+ #endif
+ #include <asm/gpio.h>
+ #include <asm/io.h>
 In the following process the name will be called `$aosc_device_name`.
 
 You should also detect whether your device's SoC supports virtualization. (Or you can just assume the SoC have no capability... AOSC OS sunxi boot's nokvm kernels are also compatible with virtualization-enabled SoCs.)
@@ -129,3 +136,7 @@ mkimage -C none -A arm -T script -d boot.cmd boot.scr
 Unmount all partitions, eject the card reader (if the reader supports eject command), and move the SD card to the Allwinner device's SD slot.
 
 Then boot up the device.
+
+## Tested Devices
+
+- @Icenowy has tested the instructions on sun4i-a10-cubieboard, sun6i-a31s-colorfly-e708-q1, sun8i-a33-q8, sun8i-h3-orangepi-one boards.
