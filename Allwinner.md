@@ -43,7 +43,7 @@
 
 ## Community Members Ownership
 
-* [Icenowy](https://github.com/Icenowy) owns a [CubieTech Cubieboard](sun4i-a10-cubieboard), a NextThingsCo CHIP (Not officially supported by AOSC now, because of the lack of a SD Card slot), a [Colorfly E708 Q1](sun6i-a31s-colorfly-e708-q1), an [Aoson M751s tablet](sun8i-a33-q8), an [Unbranded Allwinner A33 10" tablet](sun8i-a33-inet-d978-rev2) (Still waiting for 4.9 kernel release to include it).
+* [Icenowy](https://github.com/Icenowy) owns a [CubieTech Cubieboard](sun4i-a10-cubieboard), a NextThingsCo CHIP (Not officially supported by AOSC now, because of the lack of a SD Card slot), a [Colorfly E708 Q1](sun6i-a31s-colorfly-e708-q1), an [Aoson M751s tablet](sun8i-a33-q8), an [Unbranded Allwinner A33 10" tablet](sun8i-a33-inet-d978-rev2) (Still waiting for 4.9 kernel release to include it), an Orange Pi One (Sponsored by @septs ).
 
 ## Disclaimer
 
