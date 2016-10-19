@@ -1,6 +1,6 @@
 ## Supported Hardware
 
-None so far, support for NOKIA N900 (using mainline kernel and U-Boot) is now being worked on.
+* [omap3-n900](omap3-n900) - Nokia N900 Internet Tablet (Working In Progress)
 
 ## Community Members Ownership
 
