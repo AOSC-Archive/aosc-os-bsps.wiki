@@ -14,7 +14,6 @@ Community Members Ownership
 ---------------------------
 
 - [Mingcong Bai](https://github.com/MingcongBai) owns a Raspberry Pi 3.
-- [Icenowy Zheng](https://github.com/Icenowy) owns a Raspberry Pi 3.
 - [Tianhao Chai](https://github.com/cthbleachbit) owns a Raspberry Pi 2.
 - [Everette Rong](https://github.com/LER0ever) owns a Raspberry Pi 2.
 
