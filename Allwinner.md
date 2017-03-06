@@ -8,7 +8,6 @@
 * [sun8i-a33-q8](sun8i-a33-q8) - A33 Q8 Tablets
 * [sun8i-h2-plus-orangepi-zero](sun8i-h2-plus-orangepi-zero) - Xunlong Orange Pi Zero
 * [sun8i-h3-orangepi-one](sun8i-h3-orangepi-one) - Xunlong Orange Pi One
-* [sun8i-h3-orangepi-pc](sun8i-h3-orangepi-pc) - Xunlong Orange Pi PC
 * [sun8i-h3-orangepi-plus](sun8i-h3-orangepi-plus) - Xunlong Orange Pi Plus
 * [sun8i-h3-nanopi-neo](sun8i-h3-nanopi-neo) - FriendlyARM Nano Pi NEO
 
