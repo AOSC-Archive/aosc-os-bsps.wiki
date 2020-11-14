@@ -10,10 +10,11 @@ This tutorial will help you go through the installation process for the Raspberr
 
 Currently all models armed with chip supports ARM64 may be able to run ARM64 branch of AOSC, including:
 
--  Raspberry Pi 4 series (BCM2711)
+- Raspberry Pi 4 series (BCM2711)
   - Raspberry Pi 4B
   - Compute Module 4 
   - Raspberry Pi 400
+
 - Raspberry Pi 3 (BCM2837/B0)
   - Raspberry Pi 3/3B/3B+
   - Compute Module 3
@@ -25,23 +26,24 @@ Currently all models armed with chip supports ARM64 may be able to run ARM64 bra
 
 ## Working parts
 
-Almost everything is working, except:
+Almost everything is working. Except:
 
-- BCM43455 WiFi (sometimes buggy)
-
-  > According to a tester (Cyan), WiFi is unusable, APs are seen but unable to connect.
-  >
-  > Other Raspberry Pi 4 users are reported that the WiFi is performing normally.
+- Hardware accelerated video decoding, it is a well-known issue across all 64-bit distros.
 
 - You may need to upgrade the EEPROM if you have a Raspberry Pi 4. The latest EEPROM addresses some issues, reduces power consumption.
 
-- If you run a mainline kernel, VideoCore GPU communication interface is not working because its driver is not upstreamed, along with some other parts. For best stability you can run a Raspberry Pi distributed kernel, or self-compiled kernel against the [raspberrypi/linux](https://github.com/raspberrypi/linux) tree.
+- If you run a mainline kernel, VideoCore GPU communication interface is not working because its driver is not upstreamed, along with some other parts.
+
+  Display is not working too, after the rainbow screen the screen will go completely dark, but system runs.
+
+  > For best stability you can run a Raspberry Pi distributed kernel, which will be downloaded in this tutorial, or a self-compiled kernel against the [raspberrypi/linux](https://github.com/raspberrypi/linux) tree.
+
 
 ## For advanced users
 
-The difference between normal setup and RPi is, it needs a FAT partition to contain the firmware, kernel and command line options. No bootloader is needed, but U-Boot and TianoCore are availavle. Kernel should be uncompressed (`vmlinux`), but initramfs is supported.
+The difference between normal setup and RPi is, it needs a FAT partition to contain the VC GPU firmware necessary to boot, kernel and command line options. No bootloader is needed, but U-Boot and TianoCore are available. Kernel should be uncompressed (`vmlinux`), but initramfs is supported.
 
-Raspberry Pi 4 supports USB boot and network boot out of box, just if you have upgraded your EEPROM. Also, you can use a GPT partition table in your media. This greatly reduces some of limitation .
+Raspberry Pi 4 supports USB boot and network boot out of box, just if you have upgraded your EEPROM. Also, you can use a GPT partition table in your media. This greatly reduces some limitation related to boot and partitioning.
 
 ## Installation 
 
@@ -64,7 +66,7 @@ You need to download a few files:
 
 ### 1. Upgrade EEPROM (For Raspberry Pi 4 series)
 
-*If you don't have a Raspberry Pi 4, please skip this process, as older models don't have onboard EEPROM.*
+> If you don't have a Raspberry Pi 4, please skip this process, as older models don't have onboard EEPROM.
 
 1.1 Obtain a copy of [latest Raspberry EEPROM firmware](https://github.com/raspberrypi/rpi-eeprom/releases).
 
@@ -87,8 +89,8 @@ Now you can prepare your SD card for installation.
 
 - For Raspberry Pi 4:
   - GPT partition table, Network Boot and USB Boot is supported out of box after upgrading your EEPROM.
-  - Despite GPT is supported, the onboard EEPROM is not UEFI.
-  - You can see Pi's booting diagnostic screen (and its attempt to boot infinitely) if no media present.
+  - Despite GPT is supported, the onboard EEPROM is not UEFI compatible.
+  - You can see Pi's booting diagnostic screen (and its attempt to boot infinitely) if there's no media plugged.
 - For Raspberry Pi 3:
   - You can program a permanent bit in your SOC to gain USB and network boot support, but the support is very limited and it does not support GPT partition table.
 
@@ -97,7 +99,11 @@ Now you can prepare your SD card for installation.
 You need at least two partitions in your media: 
 
 - The first is a FAT32 partition, at least 100 MB. This partition will store RPi's pre-boot configuration (`config.txt`), kernel command line (`cmdline.txt`), its kernel (`kernel8.img` for arm64), device tree files and overlays), and optionally the initial ramdisk (yes, it does support initramfs).
+
 - The second is root filesystem. You can format it as whatever you like, e.g. `LVM`, `btrfs`, just if your kernel or initramfs supports it. For this tutorial we choose `ext4`.
+
+  > initramfs is required if you install your OS in a LV or encrypted filesystem, and it must be copied to the boot partition.
+
 - Optionally you can create a swap partition. The size is uncertain as suspend is not supported under plain Raspberry Pi firmware.
 
 Assuming your media presents as `/dev/sda`, we use `fdisk` to partition your media.
@@ -106,7 +112,7 @@ THIS WILL OVERWRITE YOUR DISK PARTITION TABLE. If you are uncertain about which 
 
 #### For Raspberry Pi 4 and up
 
-We just use GPT partition table for your fresh new Raspberry Pi 4. Here we will set three partitions, `boot`, `root`. For swap, you can optionally create a dedicate swap partition or use a swap file in your root filesystem.
+We just use GPT partition table for your fresh new Raspberry Pi 4. Here we will set two partitions, `boot`, `root`. For swap, you can optionally create a dedicate swap partition or use a swap file in your root filesystem.
 
 1. Run `fdisk` with root user:
     ```
@@ -154,7 +160,7 @@ We just use GPT partition table for your fresh new Raspberry Pi 4. Here we will 
     Created a new partition 2 of type 'Linux filesystem' and of size 1.5 GiB.
     ```
 
-6. Change partition type optionally:
+6. Change partition type:
 
     For the boot partitioin, the partition type can be `EFI System`, GUID `C12A7328-F81F-11D2-BA4B-00A0C93EC93B`.
 
@@ -351,21 +357,21 @@ After formatting, you can now mount partitions to your system.
 Create mount points under `/mnt`:
 
 ```shell
-mkdir /mnt/{sdboot,sdaosc}
+mkdir /mnt/{sd-boot,sd-aosc}
 ```
 
 Mount the partitions:
 
 ```shell
-mount /dev/sda1 /mnt/sdboot
-mount /dev/sda2 /mnt/sdaosc
+mount /dev/sda1 /mnt/sd-boot
+mount /dev/sda2 /mnt/sd-aosc
 ```
 
 ### 3. Obtain essential files
 
 Obtain a copy of Raspberry Pi kernel and essential files and place it under the boot partition.
 
-1. Obtain a copy of Raspberry start files [here](https://github.com/raspberrypi/firmware/archive/master.zip). Click Download ZIP to download it.
+1. Extract the zip file downloaded from `raspberrypi/firmware` repository.
 
    ```shell
    mkdir ~/rpi-boot
@@ -388,7 +394,7 @@ Obtain a copy of Raspberry Pi kernel and essential files and place it under the 
 
 - `start.elf`: Small piece of VideoCore firmware, it is responsible for reading `config.txt`, configuring the hardware, showing the Rainbow screen, loading the kernel and running it.
 - `fixup.dat`: [Linker file which is used to configure the SDRAM partition between the GPU and the CPU](https://elinux.org/RPi_Software#Overview). 
-- `bootcode.bin`: Second stage bootloader
+- `bootcode.bin`: Second stage bootloader. This is ignored in Pi 4 because Pi 4 has its own onboard EEPROM.
 
 #### Configuring Pi
 
@@ -408,13 +414,13 @@ For all configuration parameters, please refer to [Raspberry Pi Documentation](h
 - `dtparam=krnbt=on` enables Bluetooth (You need `firmware-nonfree` installed first).
   - If this option is not enabled, you may need to manually attach the UART Bluetooth.
 - `dtoverlay=vc4-fkms-v3d` enables the 3D acceleration support.
-- For other parameters, head to [GitHub README](https://github.com/raspberrypi/firmware/blob/master/boot/overlays/README) for more information.
+- For other parameters, head to [dtoverlays README](https://github.com/raspberrypi/firmware/blob/master/boot/overlays/README) for more information.
 
 ##### Hardware related
 
 - `gpu_mem=X` sets the reserved GPU memory. The unit is MiB, default is 64.
 - `enable_uart=1` enables the onboard serial UART. The UART in Linux is under `/dev/ttyS0`. For Pin header, Pin 8 (GPIO14) for TX, Pin 10 (GPIO15) for RX. 
-- `disable_overscan=1` set this if you encounter a blank border around the screen. This disables overscan, which sometimes annoying user because some part of screen is out of border.
+- `disable_overscan=1` set this if you encounter a black border around the screen. This disables overscan, which is used to address an issue that image goes out of screen.
 
 ##### Booting related
 
@@ -458,9 +464,9 @@ Kernel command line should be stored in `cmdline.txt` and should only contain a 
 
  For a normal Pi installation, these options should present no matter how you install or boot your Pi:
 
-- `rootwait` : Wait for root filesystem showing up.
+- `rootwait` : Wait for root filesystem showing up. The kernel can't find the root filesystem just after boot. SD/USB devices won't work before such controller is showed up.
 
-- `fsck.repair=yes` : Always check for filesystem. You have to enable this if you do not use a initramfs.
+- `fsck.repair=yes` : Always check for root filesystem. You have to enable this if you do not use a initramfs.
 
 - `root=/dev/blkdev` : Specify the root partition. For SD Card installation, `blkdev` is normally started with `mmcblk0` (e.g. `/dev/mmcblk0p2` for this tutorial). For USB installation, it is normally started with `sda` (e.g. `/dev/sda2` for this tutorial).
 
@@ -478,7 +484,7 @@ console=ttyS0,115200 root=/dev/sda2 rootfstype=ext4 rw fsck.repair=yes rootwait
 
 #### Boot testing
 
-After preparing and configuration, you can unmount your media, plug it in to your Pi and turn it on. (You can ignore this step)
+After preparing and configuration, you can unmount your media, plug it in to your Pi and turn it on. This is just for testing, so you can simply ignore this process.
 
 If you have attached your Pi to a display: 
 
@@ -496,12 +502,12 @@ Or, if you attached your Pi to a serial console:
 
 Plug your media back, mount it as described above. At this stage we are going to install the whole system.
 
-Assuming your boot partition is mounted at `/mnt/sdboot`, root filesystem is mount at `/mnt/sdaosc` in this section.
+Assuming your boot partition is mounted at `/mnt/sd-boot`, root filesystem is mount at `/mnt/sd-aosc` in this section.
 
 This process is simple. `cd` to your mount point and untar the tarball downloaded:
 
 ```sh
-cd /mnt/sdroot
+cd /mnt/sd-aosc
 tar --numeric-owner -pxvf /path/to/tarball/tarball.tar.xz
 ```
 
@@ -585,7 +591,7 @@ For Raspberry Pi's boot partition, we choose a subdirectory under `/boot` , not 
 
 > If the `/boot` is a `vfat` filesystem, things will break as `dpkg` is unable to process the update in such filesystem.
 >
-> We strongly recommend you to mount your boot partition to `/boot/rpi` . This will be a de fatco standard in future when we release images for Raspberry Pi.
+> We strongly recommend you to mount your boot partition to `/boot/rpi` . This will be a de facto standard in future when we release images for Raspberry Pi.
 
 ```sh
 mkdir /boot/rpi
@@ -652,10 +658,6 @@ apt install firmware-nonfree
 
 
 
-#### Additional packages
-
-
-
 If all above are set, you can exit your chroot environment, unmount them, plug it in to your Pi and boot!
 
 ```
@@ -664,6 +666,49 @@ exit
 umount /mnt/sd-{boot,aosc}
 sync
 ```
+
+
+
+## Additional notes
+
+### Kernel
+
+The kernel you are going to run is Raspberry Pi distributed kernel, and it is downstreamed. Some important parts are not upstreamed to mainline kernel, e.g. VideoCore GPU interface. So Display is not working under mainline kernel.
+
+> The default CPU governor configured in Raspberry Pi distributed kernel is `powersave`. You have been warned.
+
+If you run a mainline kernel, you can't run `raspi-config` because VC interface does not work, and so do other tools, e.g. `raspi-config`.
+
+You can build your own kernel against [raspberrypi/linux](https://github.com/raspberrypi/linux) tree. There's a ongoing progress to provide an AOSC distributed kernel.
+
+### Raspberry Pi Userland programs
+
+If you are required to run `vcgencmd` or some other tools (`raspi-config` and `rpi-update` depends this), you can compile it from [raspberrypi/userland](https://github.com/raspberrypi/userland) :
+
+```
+sudo apt install cmake
+git clone https://github.com/raspberrypi/userland
+cd userland
+./buildme --aarch64
+sudo make install
+```
+
+Note that these tools are located in `/opt/vc`.  You need to copy them manually.
+
+### 3D Acceleration 
+
+With the help of Mesa you can get OpenGL working on your Pi.
+
+```
+sudo apt install mesa
+sudo usermod -aG render <user>
+```
+
+Reboot and run `glxinfo` , you can clearly see the V3D driver is enabled.
+
+### Hardware video decoding
+
+You can't decode a 4K video with AOSC installed if you have a Pi 4. We only tested it on Kodi, VLC and mpv are not tested. And our Meas is not GLES enabled.
 
 
 
@@ -726,11 +771,11 @@ If it stuck, watch the screen carefully before you proceed.
 
 **With a blinking cursor**
 
-It means your kernel is booting, maybe a slow media makes it hard to boot. Wait a few minutes it should brought you a successful boot.
+It means your kernel is booting, maybe a slow media makes it hard to boot. Wait a few minutes it should bring you to a successful boot.
 
 If it still stuck at this stage, it means your kernel is waiting for such root partition showing up. Check your `cmdline.txt` ,  make sure your `root=` parameter is correct and try again.
 
-**With a stuck cursor**
+**With a frozen cursor**
 
 If the cursor is not blinking, then it means your kernel is panicked and you have `quiet` option enabled in your `cmdline.txt`. Remove `quiet` option to see how it panicked.
 
@@ -782,4 +827,28 @@ To set a CPU governor, run:
 sudo cpupower frequency-set -g <governor>
 ```
 
-The `ondemand` and `conservative` is good enough to ARM processors. Or you can use `performance` if you have a good cooling system.
+The `ondemand` and `conservative` is good enough to ARM processors. Or you can use `performance` if you have a good cooling system. 
+
+#### Long boot time due to network delay
+
+If your Pi boots fast but you should wait a few minutes to bring up the network, try to disable `NetworkManager-wait-online.service` and `systemd-networkd-wait-online.service` .
+
+```
+sudo systemctl disable NetworkManager-wait-online.service
+sudo systemctl disable systemd-networkd-wait-online.service
+```
+
+If you use Ethernet only, you can disable WiFi by `rfkill`:
+
+```
+sudo rfkill block wifi
+```
+
+
+## See also
+
+- [Raspberry Pi Documentation](https://www.raspberrypi.org/documentation/)
+- [Raspberry Pi GitHub](https://github.com/raspberrypi/)
+- [eLinux.org Raspberry Pi documentation](https://elinux.org/RPi_Hub)
+- [LibreELEC Source](https://github.com/LibreELEC/LibreELEC.tv)
+- [Arch Linux ARM Wiki](https://archlinuxarm.org/wiki/Raspberry_Pi)
